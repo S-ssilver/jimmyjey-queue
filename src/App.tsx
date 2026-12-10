@@ -1,6 +1,6 @@
 
 import Staff from "./Staff";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Queue from "./Queue";
 import {
   ArrowRight,
@@ -15,8 +15,32 @@ import {
 } from "lucide-react";
 
 function App() {
-  const [showStaff, setShowStaff] = useState(false);
-  const [showQueue, setShowQueue] = useState(false);
+  const [currentPath, setCurrentPath] = useState(
+    window.location.pathname
+  );
+
+  // Listen for browser back and forward navigation
+  useEffect(() => {
+    const handleNavigation = () => {
+      setCurrentPath(window.location.pathname);
+    };
+
+    window.addEventListener("popstate", handleNavigation);
+
+    return () => {
+      window.removeEventListener("popstate", handleNavigation);
+    };
+  }, []);
+
+  // Navigate between pages using permanent URLs
+  const navigate = (path: string) => {
+    window.history.pushState({}, "", path);
+    setCurrentPath(path);
+  };
+
+  const joinQueue = () => {
+    navigate("/queue");
+  };
 
   const services = [
     {
@@ -41,31 +65,29 @@ function App() {
     },
   ];
 
- const joinQueue = () => {
-  setShowQueue(true);
-};
+  // CUSTOMER QUEUE PAGE
+  if (currentPath === "/queue") {
+    return <Queue onBack={() => navigate("/")} />;
+  }
 
-// Show staff dashboard
-if (showStaff) {
-  return <Staff />;
-}
+  // STAFF PORTAL
+  if (currentPath === "/staff") {
+    return <Staff />;
+  }
 
-// Show customer queue
-if (showQueue) {
-  return <Queue onBack={() => setShowQueue(false)} />;
-}
+  // HOMEPAGE
+  return (
+    <div className="min-h-screen bg-[#101010] text-white">
 
-return (
-  <div className="min-h-screen bg-[#101010] text-white">
       {/* NAVBAR */}
       <nav className="flex items-center justify-between px-6 md:px-16 py-5 border-b border-white/10">
         <div className="flex items-center">
-  <img
-    src="/jimmyjey-logo.png"
-    alt="JimmyJey Barbers and Spa"
-    className="h-14 md:h-16 w-auto object-contain"
-  />
-</div>
+          <img
+            src="/jimmyjey-logo.png"
+            alt="JimmyJey Barbers and Spa"
+            className="h-14 md:h-16 w-auto object-contain"
+          />
+        </div>
 
         <div className="hidden md:flex items-center gap-8 text-sm text-gray-300">
           <a href="#home" className="hover:text-red-500 transition">
@@ -82,24 +104,30 @@ return (
           </a>
         </div>
 
-       <button
-  onClick={joinQueue}
-  className="hidden md:flex items-center gap-2 bg-red-600 hover:bg-red-700 px-5 py-3 rounded-md font-semibold transition"
->
-  Join Queue <ArrowRight size={18} />
-</button>
+        <div className="hidden md:flex items-center gap-3">
+          <button
+            onClick={joinQueue}
+            className="flex items-center gap-2 bg-red-600 hover:bg-red-700 px-5 py-3 rounded-md font-semibold transition"
+          >
+            Join Queue <ArrowRight size={18} />
+          </button>
 
-<button
-  onClick={() => setShowStaff(true)}
-  className="hidden md:flex items-center gap-2 border border-red-600 text-red-500 hover:bg-red-600 hover:text-white px-5 py-3 rounded-md font-semibold transition"
->
-  Staff Portal
-</button>
+          <button
+            onClick={() => navigate("/staff")}
+            className="flex items-center gap-2 border border-red-600 text-red-500 hover:bg-red-600 hover:text-white px-5 py-3 rounded-md font-semibold transition"
+          >
+            Staff Portal
+          </button>
+        </div>
 
-<button className="md:hidden text-white">
-  <Menu size={26} />
-</button>
-</nav>
+        <button
+          onClick={joinQueue}
+          className="md:hidden text-white"
+          aria-label="Join queue"
+        >
+          <Menu size={26} />
+        </button>
+      </nav>
 
       {/* HERO */}
       <section
@@ -149,10 +177,12 @@ return (
               <Clock className="text-red-500" size={20} />
               Less Waiting
             </div>
+
             <div className="flex items-center gap-2">
               <Star className="text-red-500" size={20} />
               Premium Service
             </div>
+
             <div className="flex items-center gap-2">
               <Users className="text-red-500" size={20} />
               Customer First
@@ -191,18 +221,20 @@ return (
                   <Icon className="text-red-500" size={28} />
                 </div>
 
-                <h3 className="text-xl font-bold mb-3">{service.title}</h3>
+                <h3 className="text-xl font-bold mb-3">
+                  {service.title}
+                </h3>
 
                 <p className="text-gray-400 text-sm leading-6">
                   {service.description}
                 </p>
 
-                <a
-                  href="#queue"
+                <button
+                  onClick={joinQueue}
                   className="flex items-center gap-2 text-red-500 font-semibold text-sm mt-6 hover:text-red-400"
                 >
                   Get Started <ArrowRight size={16} />
-                </a>
+                </button>
               </div>
             );
           })}
