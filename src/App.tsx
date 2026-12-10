@@ -1,4 +1,7 @@
 
+import Staff from "./Staff";
+import { useState } from "react";
+import Queue from "./Queue";
 import {
   ArrowRight,
   Clock,
@@ -12,6 +15,9 @@ import {
 } from "lucide-react";
 
 function App() {
+  const [showStaff, setShowStaff] = useState(false);
+  const [showQueue, setShowQueue] = useState(false);
+
   const services = [
     {
       title: "Barbering",
@@ -35,12 +41,22 @@ function App() {
     },
   ];
 
-  const joinQueue = () => {
-    alert("Our digital queue is coming soon!");
-  };
+ const joinQueue = () => {
+  setShowQueue(true);
+};
 
-  return (
-    <div className="min-h-screen bg-[#101010] text-white">
+// Show staff dashboard
+if (showStaff) {
+  return <Staff />;
+}
+
+// Show customer queue
+if (showQueue) {
+  return <Queue onBack={() => setShowQueue(false)} />;
+}
+
+return (
+  <div className="min-h-screen bg-[#101010] text-white">
       {/* NAVBAR */}
       <nav className="flex items-center justify-between px-6 md:px-16 py-5 border-b border-white/10">
         <div className="flex items-center">
@@ -66,17 +82,24 @@ function App() {
           </a>
         </div>
 
-        <button
-          onClick={joinQueue}
-          className="hidden md:flex items-center gap-2 bg-red-600 hover:bg-red-700 px-5 py-3 rounded-md font-semibold transition"
-        >
-          Join Queue <ArrowRight size={18} />
-        </button>
+       <button
+  onClick={joinQueue}
+  className="hidden md:flex items-center gap-2 bg-red-600 hover:bg-red-700 px-5 py-3 rounded-md font-semibold transition"
+>
+  Join Queue <ArrowRight size={18} />
+</button>
 
-        <button className="md:hidden text-white">
-          <Menu size={26} />
-        </button>
-      </nav>
+<button
+  onClick={() => setShowStaff(true)}
+  className="hidden md:flex items-center gap-2 border border-red-600 text-red-500 hover:bg-red-600 hover:text-white px-5 py-3 rounded-md font-semibold transition"
+>
+  Staff Portal
+</button>
+
+<button className="md:hidden text-white">
+  <Menu size={26} />
+</button>
+</nav>
 
       {/* HERO */}
       <section
